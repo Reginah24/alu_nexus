@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "988993464374",
+    "project_id": "alunexus-ba475",
+    "storage_bucket": "alunexus-ba475.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:988993464374:android:e88cf1e450887ac1965097",
+        "android_client_info": {
+          "package_name": "com.example.alu_nexus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2YFkxEkHIDqi5A17XKRuFhcHLjfbXGP4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
