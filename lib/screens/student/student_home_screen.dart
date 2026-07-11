@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/opportunity_provider.dart';
 import '../../providers/application_provider.dart';
+import '../../providers/startup_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../models/opportunity.dart';
 import '../../models/application.dart';
 
@@ -198,7 +200,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: categories.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (_, i) {
               final selected =
                   opportunityProvider.categoryFilter == categories[i];
@@ -297,8 +299,21 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
         title: const Text('ALU Nexus'),
         actions: [
           IconButton(
+            icon: Icon(
+              context.watch<ThemeProvider>().isDarkMode
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+            ),
+            onPressed: () => context.read<ThemeProvider>().toggleTheme(),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthProvider>().signOut(),
+            onPressed: () {
+              context.read<OpportunityProvider>().reset();
+              context.read<ApplicationProvider>().reset();
+              context.read<StartupProvider>().reset();
+              context.read<AuthProvider>().signOut();
+            },
           ),
         ],
       ),

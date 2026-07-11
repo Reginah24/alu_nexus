@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/opportunity.dart';
 import '../services/firestore_service.dart';
 
 class OpportunityProvider with ChangeNotifier {
   final FirestoreService _firestoreService = FirestoreService();
+  StreamSubscription? _subscription;
 
   List<Opportunity> _opportunities = [];
   bool _isLoading = false;
@@ -16,25 +18,41 @@ class OpportunityProvider with ChangeNotifier {
   String get categoryFilter => _categoryFilter;
 
   void listenToOpportunities() {
+    _subscription?.cancel();
     _isLoading = true;
     notifyListeners();
 
-    _firestoreService.streamOpenOpportunities().listen((data) {
-      _opportunities = data;
-      _isLoading = false;
-      notifyListeners();
-    });
+    _subscription = _firestoreService.streamOpenOpportunities().listen(
+      (data) {
+        _opportunities = data;
+        _isLoading = false;
+        notifyListeners();
+      },
+      onError: (_) {
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
   }
 
   void listenToStartupOpportunities(String startupId) {
+    _subscription?.cancel();
     _isLoading = true;
     notifyListeners();
 
-    _firestoreService.streamOpportunitiesByStartup(startupId).listen((data) {
-      _opportunities = data;
-      _isLoading = false;
-      notifyListeners();
-    });
+    _subscription = _firestoreService
+        .streamOpportunitiesByStartup(startupId)
+        .listen(
+          (data) {
+            _opportunities = data;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (_) {
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
   List<Opportunity> _filterOpportunities() {
@@ -69,5 +87,15 @@ class OpportunityProvider with ChangeNotifier {
 
   Future<void> deleteOpportunity(String opportunityId) async {
     await _firestoreService.deleteOpportunity(opportunityId);
+  }
+
+  void reset() {
+    _subscription?.cancel();
+    _subscription = null;
+    _opportunities = [];
+    _isLoading = false;
+    _searchQuery = '';
+    _categoryFilter = 'All';
+    notifyListeners();
   }
 }

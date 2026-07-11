@@ -37,7 +37,9 @@ class _SignupScreenState extends State<SignupScreen> {
       role: _selectedRole,
     );
 
-    if (!success && mounted) {
+    if (success && mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (!success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(authProvider.errorMessage ?? 'Sign up failed')),
       );
@@ -108,9 +110,12 @@ class _SignupScreenState extends State<SignupScreen> {
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: (value) {
-                    if (value == null || value.isEmpty)
+                    if (value == null || value.isEmpty) {
                       return 'Email is required';
-                    if (!value.contains('@')) return 'Enter a valid email';
+                    }
+                    if (!value.contains('@')) {
+                      return 'Enter a valid email';
+                    }
                     return null;
                   },
                 ),
@@ -133,10 +138,12 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
                   validator: (value) {
-                    if (value == null || value.isEmpty)
+                    if (value == null || value.isEmpty) {
                       return 'Password is required';
-                    if (value.length < 6)
+                    }
+                    if (value.length < 6) {
                       return 'Password must be at least 6 characters';
+                    }
                     return null;
                   },
                 ),
@@ -187,7 +194,9 @@ class _RoleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
-          color: selected ? Colors.indigo.withOpacity(0.1) : Colors.transparent,
+          color: selected
+              ? Colors.indigo.withValues(alpha: 0.1)
+              : Colors.transparent,
           border: Border.all(
             color: selected ? Colors.indigo : Colors.grey.shade300,
             width: selected ? 2 : 1,

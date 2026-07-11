@@ -339,7 +339,12 @@ class _StartupHomeScreenState extends State<StartupHomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthProvider>().signOut(),
+            onPressed: () {
+              context.read<OpportunityProvider>().reset();
+              context.read<ApplicationProvider>().reset();
+              context.read<StartupProvider>().reset();
+              context.read<AuthProvider>().signOut();
+            },
           ),
         ],
       ),

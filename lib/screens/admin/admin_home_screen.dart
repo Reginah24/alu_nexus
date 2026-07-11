@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/startup_provider.dart';
+import '../../providers/opportunity_provider.dart';
+import '../../providers/application_provider.dart';
 import '../../models/startup.dart';
 
 class AdminHomeScreen extends StatefulWidget {
@@ -48,7 +50,12 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthProvider>().signOut(),
+            onPressed: () {
+              context.read<OpportunityProvider>().reset();
+              context.read<ApplicationProvider>().reset();
+              context.read<StartupProvider>().reset();
+              context.read<AuthProvider>().signOut();
+            },
           ),
         ],
       ),

@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/startup.dart';
 import '../services/firestore_service.dart';
 
 class StartupProvider with ChangeNotifier {
   final FirestoreService _firestoreService = FirestoreService();
+  StreamSubscription? _allStartupsSub;
+  StreamSubscription? _myStartupSub;
 
   List<Startup> _allStartups = [];
   Startup? _myStartup;
@@ -14,21 +17,37 @@ class StartupProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   void listenToAllStartups() {
+    _allStartupsSub?.cancel();
     _isLoading = true;
     notifyListeners();
 
-    _firestoreService.streamStartups().listen((data) {
-      _allStartups = data;
-      _isLoading = false;
-      notifyListeners();
-    });
+    _allStartupsSub = _firestoreService.streamStartups().listen(
+      (data) {
+        _allStartups = data;
+        _isLoading = false;
+        notifyListeners();
+      },
+      onError: (_) {
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
   }
 
   void listenToMyStartup(String ownerUid) {
-    _firestoreService.streamStartupByOwner(ownerUid).listen((data) {
-      _myStartup = data;
-      notifyListeners();
-    });
+    _myStartupSub?.cancel();
+
+    _myStartupSub = _firestoreService
+        .streamStartupByOwner(ownerUid)
+        .listen(
+          (data) {
+            _myStartup = data;
+            notifyListeners();
+          },
+          onError: (_) {
+            notifyListeners();
+          },
+        );
   }
 
   Future<String> createStartup(Startup startup) async {
@@ -40,5 +59,16 @@ class StartupProvider with ChangeNotifier {
     VerificationStatus status,
   ) async {
     await _firestoreService.updateStartupStatus(startupId, status);
+  }
+
+  void reset() {
+    _allStartupsSub?.cancel();
+    _myStartupSub?.cancel();
+    _allStartupsSub = null;
+    _myStartupSub = null;
+    _allStartups = [];
+    _myStartup = null;
+    _isLoading = false;
+    notifyListeners();
   }
 }

@@ -6,6 +6,7 @@ import 'providers/auth_provider.dart';
 import 'providers/opportunity_provider.dart';
 import 'providers/application_provider.dart';
 import 'providers/startup_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/auth/auth_wrapper.dart';
 
 void main() async {
@@ -25,12 +26,80 @@ class AluNexusApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => OpportunityProvider()),
         ChangeNotifierProvider(create: (_) => ApplicationProvider()),
         ChangeNotifierProvider(create: (_) => StartupProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: MaterialApp(
-        title: 'ALU Nexus',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(primarySwatch: Colors.indigo, useMaterial3: true),
-        home: const AuthWrapper(),
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) {
+          return MaterialApp(
+            title: 'ALU Nexus',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeProvider.themeMode,
+            theme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF2563EB),
+                brightness: Brightness.light,
+              ),
+              scaffoldBackgroundColor: const Color(0xFFF5F7FB),
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Color(0xFF2563EB),
+                foregroundColor: Colors.white,
+                elevation: 0,
+              ),
+              navigationBarTheme: NavigationBarThemeData(
+                indicatorColor: const Color(0xFF2563EB).withValues(alpha: 0.15),
+              ),
+              cardTheme: CardThemeData(
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              elevatedButtonTheme: ElevatedButtonThemeData(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2563EB),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF3B82F6),
+                brightness: Brightness.dark,
+              ),
+              scaffoldBackgroundColor: const Color(0xFF0F172A),
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Color(0xFF1E293B),
+                foregroundColor: Colors.white,
+                elevation: 0,
+              ),
+              navigationBarTheme: NavigationBarThemeData(
+                indicatorColor: const Color(0xFF3B82F6).withValues(alpha: 0.25),
+              ),
+              cardTheme: CardThemeData(
+                elevation: 1,
+                color: const Color(0xFF1E293B),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              elevatedButtonTheme: ElevatedButtonThemeData(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF3B82F6),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+            home: const AuthWrapper(),
+          );
+        },
       ),
     );
   }

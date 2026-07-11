@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/application.dart';
 import '../services/firestore_service.dart';
 
 class ApplicationProvider with ChangeNotifier {
   final FirestoreService _firestoreService = FirestoreService();
+  StreamSubscription? _subscription;
 
   List<Application> _applications = [];
   bool _isLoading = false;
@@ -12,27 +14,43 @@ class ApplicationProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   void listenToStudentApplications(String studentUid) {
+    _subscription?.cancel();
     _isLoading = true;
     notifyListeners();
 
-    _firestoreService.streamApplicationsByStudent(studentUid).listen((data) {
-      _applications = data;
-      _isLoading = false;
-      notifyListeners();
-    });
+    _subscription = _firestoreService
+        .streamApplicationsByStudent(studentUid)
+        .listen(
+          (data) {
+            _applications = data;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (_) {
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
   void listenToOpportunityApplications(String opportunityId) {
+    _subscription?.cancel();
     _isLoading = true;
     notifyListeners();
 
-    _firestoreService.streamApplicationsForOpportunity(opportunityId).listen((
-      data,
-    ) {
-      _applications = data;
-      _isLoading = false;
-      notifyListeners();
-    });
+    _subscription = _firestoreService
+        .streamApplicationsForOpportunity(opportunityId)
+        .listen(
+          (data) {
+            _applications = data;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (_) {
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
   Future<void> submitApplication(Application application) async {
@@ -44,5 +62,13 @@ class ApplicationProvider with ChangeNotifier {
     ApplicationStatus status,
   ) async {
     await _firestoreService.updateApplicationStatus(applicationId, status);
+  }
+
+  void reset() {
+    _subscription?.cancel();
+    _subscription = null;
+    _applications = [];
+    _isLoading = false;
+    notifyListeners();
   }
 }
