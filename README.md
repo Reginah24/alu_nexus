@@ -71,8 +71,8 @@ The login screen keeps things simple — email, password, and a link to sign up 
 ### Student Experience
 Students can browse all posted opportunities with real-time search and category filters. Once they apply, they can track their applications and see the status change as startups review them.
 
-![Browse Opportunities](screenshots/student_browse.png)
-![My Applications](screenshots/student_applications.png)
+![Browse Opportunities](screenshots/available_opportunities.png)
+![My Applications](screenshots/student_application.png)
 
 ### Startup Rep Workflow
 After verification, startup reps can post new opportunities directly from the app. The form captures title, description, required skills, category, remote status, and deadline. Once posted, reps can review who applied.
@@ -83,7 +83,7 @@ After verification, startup reps can post new opportunities directly from the ap
 ### Admin Panel
 Admins review startup registrations and verify them manually before they can post opportunities. The verified badge appears once approved.
 
-![Admin Dashboard](screenshots/admin_verified.png)
+![Admin Dashboard](screenshots/admin_verification.png)
 
 ---
 
